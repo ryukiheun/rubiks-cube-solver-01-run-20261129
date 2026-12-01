@@ -541,8 +541,9 @@ function dfs1(t: number, f: number, s: number, cp: number[], ep: number[], depth
 }
 
 // First-solution fallback: phase 1 to depth d1 (first solved node), then
-// phase 2 to depth d2 (first solution). Always returns a solution for a
-// valid cube; the improvement loop below then shortens it.
+// phase 2 to depth d2 (first solution). Tries the three pairs in order and
+// returns null if all three fail (no solution is guaranteed within the
+// per-pair node caps); the caller uses the result as-is.
 function fallback(c: Cubie, t0: number, f0: number, s0: number): number[] | null {
   const pairs: [number, number][] = [[9, 12], [10, 14], [12, 18]];
   for (const [d1, d2] of pairs) {
@@ -581,9 +582,9 @@ export function solveCube(c: Cubie): number[] | null {
       if (dfs2(cc, ee, ss, 0, limit, -1)) return path2.slice(0, sol2Len);
       if (aborted) break;
     }
-    return null;
+    // Fall through to the general collect + stage-2 + fallback path below.
   }
-  // Stage 1: collect phase-1 prefixes (depth <= 11), most promising first by
+  // Stage 1: collect phase-1 prefixes (depth <= COLLECT_DEPTH = 12), most promising first by
   // (d1 + phase-2 lower bound). Stage 2: run phase 2 on them in that order,
   // each time only if it can beat the best solution so far.
   const prefs = collectPrefixes(c, t0, f0, s0);
